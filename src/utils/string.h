@@ -159,6 +159,53 @@ inline std::vector<std::string> split(const std::string &str, char delimiter) {
 }
 
 
+/**
+ * Compares two strings for ASCII case-insensitive equality. Performs no allocations.
+ */
+constexpr bool equalsCaseInsensitive(
+    std::string_view lhs,
+    std::string_view rhs) noexcept
+{
+    const auto asciiToLower = [](unsigned char c) constexpr noexcept {
+        return c >= 'A' && c <= 'Z'
+            ? static_cast<unsigned char>(c + ('a' - 'A'))
+            : c;
+    };
+
+    if (lhs.size() != rhs.size()) {
+        return false;
+    }
+
+    for (std::size_t i = 0; i < lhs.size(); ++i) {
+        const auto left = static_cast<unsigned char>(lhs[i]);
+        const auto right = static_cast<unsigned char>(rhs[i]);
+
+        if (left != right
+                && asciiToLower(left) != asciiToLower(right)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+/**
+ * Returns whether a string starts with the specified ASCII case-insensitive
+ * prefix. Performs no allocations.
+ */
+constexpr bool startsWithCaseInsensitive(
+    std::string_view value,
+    std::string_view prefix) noexcept
+{
+    if (value.size() < prefix.size()) {
+        return false;
+    }
+
+    return equalsCaseInsensitive(value.substr(0, prefix.size()), prefix);
+}
+
+
 inline void chomp(std::string &str) {
     std::string::size_type pos = str.find_last_not_of("\n\r");
     if (pos != std::string::npos) {
