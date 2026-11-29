@@ -13,10 +13,10 @@
  *
  */
 
-#include <ctime>
-#include <iostream>
 #include <fstream>
 #include <string>
+#include <utility>
+#include <memory>
 #include <vector>
 
 #include "../headers/modsecurity/anchored_variable.h"
@@ -33,7 +33,7 @@ AnchoredVariable::AnchoredVariable(Transaction *t,
     m_offset(0),
     m_name(name),
     m_value(""),
-    m_var(&name) {
+    m_var(&m_name) {
 }
 
 
@@ -42,18 +42,30 @@ void AnchoredVariable::unset() {
 }
 
 
-void AnchoredVariable::set(const std::string &a, size_t offset,
+void AnchoredVariable::set(std::string_view a, size_t offset,
     size_t offsetLen) {
     m_offset = offset;
-    m_value.assign(a.c_str(), a.size());
+    m_value.assign(a);
     m_var.addOrigin(offsetLen, offset);
 }
 
 
-void AnchoredVariable::set(const std::string &a, size_t offset) {
+void AnchoredVariable::set(std::string &&a, size_t offset) {
     m_offset = offset;
-    m_value.assign(a.c_str(), a.size());
+    m_value = std::move(a);
     m_var.addOrigin(m_value.size(), offset);
+}
+
+
+void AnchoredVariable::set(std::string_view a, size_t offset) {
+    m_offset = offset;
+    m_value.assign(a);
+    m_var.addOrigin(m_value.size(), offset);
+}
+
+
+void AnchoredVariable::set(const char *a, size_t offset) {
+    set(std::string_view(a), offset);
 }
 
 
