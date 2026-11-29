@@ -497,13 +497,11 @@ int Transaction::addRequestHeader(const std::string& key,
     m_variableRequestHeaders.set(key, value, m_variableOffset);
 
 
-    std::string keyl = utils::string::tolower(key);
-    if (keyl == "authorization") {
+    if (utils::string::equalsCaseInsensitive(key, "authorization")) {
         std::vector<std::string> type = utils::string::split(value, ' ');
         m_variableAuthType.set(type[0], m_variableOffset);
-    }
 
-    if (keyl == "cookie") {
+    } else if (utils::string::equalsCaseInsensitive(key, "cookie")) {
         size_t localOffset = m_variableOffset;
         size_t pos;
 
@@ -565,30 +563,23 @@ int Transaction::addRequestHeader(const std::string& key,
                 localOffset = localOffset + cval.size() + 1;
             }
         }
-    }
-    /**
-     * Simple check to decide the request body content. This is not the right
-     * place, the "body processor" should be able to tell what he is capable
-     * to deal with.
-     *
-     */
 
-    if (keyl == "content-type") {
-        std::string multipart("multipart/form-data");
-        std::string urlencoded("application/x-www-form-urlencoded");
-        std::string l = utils::string::tolower(value);
-        if (l.compare(0, multipart.length(), multipart) == 0) {
+    } else if (utils::string::equalsCaseInsensitive(key, "content-type")) {
+        /**
+         * Simple check to decide the request body content. This is not the right
+         * place, the "body processor" should be able to tell what he is capable
+         * to deal with.
+         */
+        if (utils::string::startsWithCaseInsensitive(value, "multipart/form-data")) {
             this->m_requestBodyType = MultiPartRequestBody;
             m_variableReqbodyProcessor.set("MULTIPART", m_variableOffset);
-        }
 
-        if (l.compare(0, urlencoded.length(), urlencoded) == 0) {
+        } else if (utils::string::startsWithCaseInsensitive(value, "application/x-www-form-urlencoded")) {
             this->m_requestBodyType = WWWFormUrlEncoded;
             m_variableReqbodyProcessor.set("URLENCODED", m_variableOffset);
         }
-    }
 
-    if (keyl == "host") {
+    } else if (utils::string::equalsCaseInsensitive(key, "host")) {
         std::vector<std::string> host = utils::string::split(value, ':');
         m_variableServerName.set(host[0], m_variableOffset);
     }
