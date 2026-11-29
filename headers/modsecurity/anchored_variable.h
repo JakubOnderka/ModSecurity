@@ -14,18 +14,10 @@
  */
 
 #ifdef __cplusplus
-#include <ctime>
-#include <fstream>
-#include <iomanip>
-#include <iostream>
-#include <list>
-#include <map>
-#include <sstream>
 #include <string>
-#include <unordered_map>
-#include <utility>
 #include <vector>
 #include <memory>
+#include <string_view>
 #endif
 
 #include "modsecurity/variable_value.h"
@@ -50,8 +42,10 @@ class AnchoredVariable {
     ~AnchoredVariable() = default;
 
     void unset();
-    void set(const std::string &a, size_t offset);
-    void set(const std::string &a, size_t offset, size_t offsetLen);
+    void set(std::string &&a, size_t offset);
+    void set(std::string_view a, size_t offset);
+    void set(const char *a, size_t offset);
+    void set(std::string_view a, size_t offset, size_t offsetLen);
 
     void evaluate(std::vector<const VariableValue *> *l);
     std::string *  evaluate();
